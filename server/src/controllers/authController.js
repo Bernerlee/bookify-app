@@ -1,4 +1,5 @@
 import { registerUser, loginUser } from "../services/authService.js";
+import { generateToken } from "../utils/token.js";
 
 export const register = async (req, res, next) => {
   try {
@@ -106,9 +107,12 @@ export const login = async (req, res, next) => {
       password,
     });
 
+    const token = generateToken(user);
+
     return res.status(200).json({
       success: true,
       message: "Login successful",
+      token,
       user,
     });
   } catch (error) {
