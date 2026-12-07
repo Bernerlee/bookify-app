@@ -24,13 +24,13 @@ app.use(
 app.use(express.json());
 
 // Logger middleware
-app.use(logger);
-
-// Logger middleware
 const logger = (req, res, next) => {
   console.log(`${req.method} ${req.url}`);
   next();
 };
+
+// Logger middleware
+app.use(logger);
 
 // Home route
 app.get("/", (req, res) => {
