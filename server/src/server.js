@@ -24,6 +24,9 @@ app.use(
 app.use(express.json());
 
 // Logger middleware
+app.use(logger);
+
+// Logger middleware
 const logger = (req, res, next) => {
   console.log(`${req.method} ${req.url}`);
   next();
@@ -50,6 +53,14 @@ app.use("/api/staff", staffRoutes);
 
 // Register route
 app.use("/api/auth", authRoutes);
+
+// Health Check
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    status: "OK",
+    message: "Bookify API is running",
+  });
+});
 
 app.get("/api/db-check", async (req, res, next) => {
   try {
