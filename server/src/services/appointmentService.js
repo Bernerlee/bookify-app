@@ -83,3 +83,38 @@ export const deleteAppointment = async (id) => {
 
   return deletedAppointment;
 };
+
+// Get appointments belonging to a specific customer
+export const getCustomerAppointments = async (userId) => {
+  // Find the customer profile linked to the authenticated user
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      customer: {
+        select: {
+          id: true,
+        },
+      },
+    },
+  });
+
+  if (!user?.customer) {
+    return null;
+  }
+
+  // Retrieve only this customer's appointments
+  const appointments = await prisma.appointment.findMany({
+    where: {
+      customerId: user.customer.id,
+    },
+    include: {
+      service: true,
+      staff: true,
+    },
+    orderBy: {
+      appointmentDate: "asc",
+    },
+  });
+
+  return appointments;
+};

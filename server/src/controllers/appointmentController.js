@@ -4,6 +4,7 @@ import {
   getAppointmentById,
   updateAppointment,
   deleteAppointment,
+  getCustomerAppointments,
 } from "../services/appointmentService.js";
 
 const validStatuses = ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"];
@@ -239,6 +240,30 @@ export const deleteAppointmentController = async (req, res, next) => {
       success: true,
       message: "Appointment deleted successfully",
       appointment,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Get appointments belonging to the logged-in customer
+export const getMyAppointmentsController = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+
+    const appointments = await getCustomerAppointments(userId);
+
+    if (appointments === null) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer profile not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      count: appointments.length,
+      appointments,
     });
   } catch (error) {
     next(error);

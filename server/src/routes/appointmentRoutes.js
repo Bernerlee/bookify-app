@@ -1,14 +1,21 @@
 import express from "express";
 
+import { protect } from "../middleware/authMiddleware.js";
+
 import {
   createAppointmentController,
   getAllAppointmentsController,
   getAppointmentByIdController,
   updateAppointmentController,
   deleteAppointmentController,
+  getMyAppointmentsController,
 } from "../controllers/appointmentController.js";
 
 const router = express.Router();
+
+// Get the logged-in customer's appointments
+// Keep this BEFORE /:id
+router.get("/my-appointments", protect, getMyAppointmentsController);
 
 // Create an appointment
 router.post("/", createAppointmentController);
