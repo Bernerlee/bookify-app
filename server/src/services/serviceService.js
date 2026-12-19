@@ -13,6 +13,8 @@ export const createService = async (serviceData) => {
 export const getAllServices = async () => {
   const services = await prisma.service.findMany();
 
+  console.log("Services from Prisma:", services);
+
   return services;
 };
 
