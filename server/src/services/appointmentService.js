@@ -118,3 +118,38 @@ export const getCustomerAppointments = async (userId) => {
 
   return appointments;
 };
+
+// Create an appointment for the authenticated customer
+export const createCustomerAppointment = async (userId, appointmentData) => {
+  // Find the customer profile linked to the logged-in user
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      customer: {
+        select: {
+          id: true,
+        },
+      },
+    },
+  });
+
+  if (!user?.customer) {
+    return null;
+  }
+
+  // Create appointment using the customer's database ID
+  const appointment = await prisma.appointment.create({
+    data: {
+      ...appointmentData,
+      customerId: user.customer.id,
+      status: "PENDING",
+    },
+    include: {
+      customer: true,
+      service: true,
+      staff: true,
+    },
+  });
+
+  return appointment;
+};

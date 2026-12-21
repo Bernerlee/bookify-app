@@ -4,6 +4,7 @@ import { protect } from "../middleware/authMiddleware.js";
 
 import {
   createAppointmentController,
+  createMyAppointmentController,
   getAllAppointmentsController,
   getAppointmentByIdController,
   updateAppointmentController,
@@ -18,7 +19,19 @@ const router = express.Router();
 router.get("/my-appointments", protect, getMyAppointmentsController);
 
 // Create an appointment
-router.post("/", createAppointmentController);
+router.post(
+  "/",
+  protect,
+  authorizeRoles("CUSTOMER"),
+  createMyAppointmentController,
+);
+
+router.post(
+  "/admin",
+  protect,
+  authorizeRoles("ADMIN"),
+  createAppointmentController,
+);
 
 // Get all appointments
 router.get("/", getAllAppointmentsController);

@@ -1,5 +1,6 @@
 import {
   createAppointment,
+  createCustomerAppointment,
   getAllAppointments,
   getAppointmentById,
   updateAppointment,
@@ -264,6 +265,75 @@ export const getMyAppointmentsController = async (req, res, next) => {
       success: true,
       count: appointments.length,
       appointments,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Create an appointment for the logged-in customer
+export const createMyAppointmentController = async (req, res, next) => {
+  try {
+    const { serviceId, staffId, appointmentDate } = req.body;
+
+    // Validate required fields
+    if (serviceId === undefined || !appointmentDate) {
+      return res.status(400).json({
+        success: false,
+        message: "Service and appointment date are required",
+      });
+    }
+
+    const parsedServiceId = Number(serviceId);
+
+    const parsedStaffId =
+      staffId === undefined || staffId === null || staffId === ""
+        ? null
+        : Number(staffId);
+
+    if (
+      !isValidId(parsedServiceId) ||
+      (parsedStaffId !== null && !isValidId(parsedStaffId))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid service or staff ID",
+      });
+    }
+
+    if (!isValidDate(appointmentDate)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment date",
+      });
+    }
+
+    const parsedDate = new Date(appointmentDate);
+
+    if (parsedDate <= new Date()) {
+      return res.status(400).json({
+        success: false,
+        message: "Appointment date must be in the future",
+      });
+    }
+
+    const appointment = await createCustomerAppointment(req.user.id, {
+      serviceId: parsedServiceId,
+      staffId: parsedStaffId,
+      appointmentDate: parsedDate,
+    });
+
+    if (!appointment) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer profile not found",
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: "Appointment booked successfully",
+      appointment,
     });
   } catch (error) {
     next(error);
