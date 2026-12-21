@@ -153,3 +153,70 @@ export const createCustomerAppointment = async (userId, appointmentData) => {
 
   return appointment;
 };
+
+// Cancel an appointment belonging to the authenticated customer
+export const cancelCustomerAppointment = async (userId, appointmentId) => {
+  // Step 1: Find the customer profile linked to the logged-in user
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      customer: {
+        select: {
+          id: true,
+        },
+      },
+    },
+  });
+
+  if (!user?.customer) {
+    return {
+      error: "CUSTOMER_NOT_FOUND",
+    };
+  }
+
+  // Step 2: Find the appointment and verify ownership
+  const appointment = await prisma.appointment.findFirst({
+    where: {
+      id: appointmentId,
+      customerId: user.customer.id,
+    },
+  });
+
+  if (!appointment) {
+    return {
+      error: "APPOINTMENT_NOT_FOUND",
+    };
+  }
+
+  // Step 3: Check whether the appointment can be cancelled
+  if (appointment.status === "COMPLETED") {
+    return {
+      error: "COMPLETED_APPOINTMENT",
+    };
+  }
+
+  if (appointment.status === "CANCELLED") {
+    return {
+      error: "ALREADY_CANCELLED",
+    };
+  }
+
+  // Step 4: Update the appointment status
+  const cancelledAppointment = await prisma.appointment.update({
+    where: {
+      id: appointmentId,
+    },
+    data: {
+      status: "CANCELLED",
+    },
+    include: {
+      customer: true,
+      service: true,
+      staff: true,
+    },
+  });
+
+  return {
+    appointment: cancelledAppointment,
+  };
+};

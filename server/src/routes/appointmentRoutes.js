@@ -11,6 +11,7 @@ import {
   updateAppointmentController,
   deleteAppointmentController,
   getMyAppointmentsController,
+  cancelMyAppointmentController,
 } from "../controllers/appointmentController.js";
 
 const router = express.Router();
@@ -18,6 +19,14 @@ const router = express.Router();
 // Get the logged-in customer's appointments
 // Keep this BEFORE /:id
 router.get("/my-appointments", protect, getMyAppointmentsController);
+
+// Cancel an appointment belonging to the logged-in customer
+router.patch(
+  "/my-appointments/:id/cancel",
+  protect,
+  authorizeRoles("CUSTOMER"),
+  cancelMyAppointmentController,
+);
 
 // Create an appointment
 router.post(

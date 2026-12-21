@@ -6,6 +6,7 @@ import {
   updateAppointment,
   deleteAppointment,
   getCustomerAppointments,
+  cancelCustomerAppointment,
 } from "../services/appointmentService.js";
 
 const validStatuses = ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"];
@@ -334,6 +335,66 @@ export const createMyAppointmentController = async (req, res, next) => {
       success: true,
       message: "Appointment booked successfully",
       appointment,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Cancel an appointment belonging to the logged-in customer
+export const cancelMyAppointmentController = async (req, res, next) => {
+  try {
+    // Get appointment ID from the URL
+    const appointmentId = Number(req.params.id);
+
+    // Validate appointment ID
+    if (!isValidId(appointmentId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment ID",
+      });
+    }
+
+    // Call the service function
+    const result = await cancelCustomerAppointment(req.user.id, appointmentId);
+
+    // Handle customer profile not found
+    if (result.error === "CUSTOMER_NOT_FOUND") {
+      return res.status(404).json({
+        success: false,
+        message: "Customer profile not found",
+      });
+    }
+
+    // Handle appointment not found or not owned by customer
+    if (result.error === "APPOINTMENT_NOT_FOUND") {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    // Handle completed appointment
+    if (result.error === "COMPLETED_APPOINTMENT") {
+      return res.status(409).json({
+        success: false,
+        message: "Completed appointments cannot be cancelled",
+      });
+    }
+
+    // Handle already cancelled appointment
+    if (result.error === "ALREADY_CANCELLED") {
+      return res.status(409).json({
+        success: false,
+        message: "This appointment has already been cancelled",
+      });
+    }
+
+    // Return successful response
+    return res.status(200).json({
+      success: true,
+      message: "Appointment cancelled successfully",
+      appointment: result.appointment,
     });
   } catch (error) {
     next(error);
