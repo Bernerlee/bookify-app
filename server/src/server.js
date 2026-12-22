@@ -9,6 +9,7 @@ import staffRoutes from "./routes/staffRoutes.js";
 import appointmentRoutes from "./routes/appointmentRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import errorHandler from "./middleware/errorHandler.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
 const app = express();
 
@@ -53,6 +54,9 @@ app.use("/api/staff", staffRoutes);
 
 // Register route
 app.use("/api/auth", authRoutes);
+
+// Get Admin Routes
+app.use("/api/admin", adminRoutes);
 
 // Health Check
 app.get("/api/health", (req, res) => {
